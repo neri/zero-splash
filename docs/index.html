@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>Zero Splash — Cardputer Zero 起動ロゴ作成</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#212328;--muted:#686b71;--line:#dedfe1;--orange:#ff702c;--paper:#f6f6f4;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;font-weight:600;padding:0;display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:8px;transition:background .16s}
+button:hover{background:#eee}button:disabled{cursor:default;opacity:.48}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ef772a;outline-offset:3px}
+svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
+.wrap{width:min(1120px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,.toolbar,header .wrap,.brand{display:flex;align-items:center}
+.row,header .wrap{justify-content:space-between;gap:10px}
+header .wrap{height:72px}
+.brand{gap:11px;font:800 23px Arial;letter-spacing:-1px}
+.brand svg{width:36px;height:36px;stroke:none}
+.model{border-left:1px solid var(--line);padding-left:17px;margin-left:7px;font:500 14px Arial;letter-spacing:0;color:var(--muted)}
+#guide{border:1px solid var(--line);font-size:13px;padding:8px 14px}
+h1{font-size:clamp(23px,2.4vw,30px);line-height:1.35;margin:0;letter-spacing:-.035em}
+.intro{margin:34px 0 24px}
+.intro p{color:var(--muted);margin:7px 0 0}
+main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(356px,1fr);gap:22px}
+section{min-width:0;border-radius:17px;background:white;border:1px solid var(--line);box-shadow:0 2px 4px #21212b06;overflow:hidden}
+h2{font-size:16px;display:flex;align-items:center;gap:9px;margin:0}
+h2 svg{width:20px;height:20px}
+.top{padding:0 23px;height:68px}
+.pills{border-radius:9px;display:flex;padding:4px;background:#efefef;gap:3px}
+.pills button{flex:1 1 auto;border-radius:6px;white-space:nowrap;padding:7px 9px;font-size:13px;color:#68696d}
+.pills button:hover{background:#e6e6e6}
+.pills button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 4px #10101021}
+#views button{font-size:12px;padding:5px 12px}
+.preview{display:flex;flex-direction:column}
+.stage{flex:1;min-height:395px;display:grid;place-items:center;background-color:#edeef0;background-image:radial-gradient(#d4d5da 1px,transparent 1.15px);background-size:15px 15px;border-block:1px solid #e4e4e5;position:relative;isolation:isolate;padding:30px 0 55px}
+.mount{width:86%;padding:2.2%;background:linear-gradient(130deg,#3f4045,#202124 55%);box-shadow:inset 0 1px 1px #ffffff60,0 0 0 2px #202125,0 4px 0 2px #18191d,0 16px 21px -8px #18191d65;border-radius:16px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;box-shadow:0 0 0 3px #101013;border-radius:3px;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.mount.vertical{width:auto;padding:10px;border-radius:12px}
+.vertical canvas{width:auto;height:288px}
+.toolbar{padding:0 20px;gap:10px;min-height:63px}
+.toolbar button{padding:8px}
+.toolbar .rule{height:21px;width:1px;background:var(--line)}
+#zoom{min-width:30px;width:125px;accent-color:#33363b;cursor:pointer}
+#amount{font:600 12px var(--mono);min-width:38px;text-align:center}
+#savepng{margin-left:auto;font-size:12px}
+.meta{position:absolute;bottom:12px;font:12px var(--mono);color:#5d6067;letter-spacing:.02em}
+#sampleTag{font-size:11px;color:#686b71;background:#fafafa;border:1px solid #dedfe1;padding:3px 10px;border-radius:6px;font-weight:bold}
+.controls{padding:0 23px 22px;display:flex;flex-direction:column}.controls::after{content:"";flex:1;order:1}.export{order:2}
+.controls .top{padding:0}
+#reset{font-size:12px;color:var(--muted);padding:6px}
+#reset svg{width:15px}
+#drop{width:100%;background:#fcfcfb;border:1.5px dashed #bcc0c5;border-radius:11px;min-height:115px;flex-direction:column;gap:4px;padding:12px}
+#drop:hover,body.drag #drop{background:#fff4e9;border-color:#ee671d}
+#drop svg{width:24px;height:24px;stroke-width:1.65;margin-bottom:3px;color:#e65c14}
+#drop span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{font-size:12px;font-weight:400;color:var(--muted)}
+.field{margin-top:20px}
+.label{display:block;font-weight:600;font-size:13px;margin-bottom:8px}
+#fit svg{height:16px;width:16px}
+#fit button{padding:8px 4px;gap:5px}
+.setting{margin-top:18px;font-weight:600;font-size:13px}
+.colorbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:6px 10px;border-radius:7px;font:13px var(--mono);cursor:pointer}
+input[type=color]{cursor:pointer;border:0;padding:0;width:22px;height:22px;border-radius:4px;overflow:hidden;background:transparent}
+input::-webkit-color-swatch-wrapper{padding:0}input::-webkit-color-swatch,input::-moz-color-swatch{border:none}
+input[type=checkbox]{margin:0;appearance:none;background:#c8c9ce;position:relative;width:37px;height:22px;border-radius:14px;cursor:pointer}
+input[type=checkbox]:checked{background:#24262a}
+input[type=checkbox]::before{content:"";position:absolute;height:16px;width:16px;top:3px;left:3px;background:white;border-radius:50%;transition:transform .2s}
+input[type=checkbox]:checked::before{transform:translateX(15px)}
+.export{border-top:1px solid #e8e8e8;padding-top:20px;margin-top:22px}
+#save{width:100%;padding:13px;background:var(--orange);font-size:15px;color:#211b18;gap:10px;border-radius:10px}
+#save:hover{background:#ff8649}
+#save svg{stroke-width:2.2;width:20px;height:20px}
+.export small{margin-top:10px;display:block;text-align:center;font:12px var(--mono);color:#65666a}
+#err{font-size:13px;color:#aa2912;margin:8px 0}
+#err:empty{display:none}
+footer.row{margin:20px 0 5px;color:var(--muted);font-size:12px}
+.disclaimer{color:var(--muted);font-size:12px;margin:0 0 24px}
+footer span{display:flex;align-items:center;gap:7px}
+footer svg{height:15px;width:15px}
+#status{font-weight:500;color:#336042}
+dialog{max-width:min(92%,540px);border:0;color:inherit;padding:26px;box-shadow:0 20px 75px #0002;border-radius:18px}
+dialog::backdrop{background:#14182277}
+dialog h2{font-size:20px}
+dialog button{padding:6px}
+dialog p,li{margin:12px 0;line-height:1.75}
+dialog ol{padding-left:1.6em}
+code{font:13px var(--mono);overflow-wrap:anywhere;background:#eff0f1;padding:2px 4px;border-radius:4px}
+dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:930px){.toolbar{gap:4px;padding:0 10px}#zoom{width:88px}.top{padding:0 16px}main{gap:15px}.controls{padding:0 17px 19px}}
+@media(max-width:795px){.wrap{max-width:610px}main{display:flex;flex-direction:column}.stage{min-height:0;height:clamp(250px,68vw,410px);flex:auto;padding:20px 0 42px}.stage:has(.vertical){min-height:395px}.intro{margin:20px 0 16px}.intro p{font-size:13px}.top{height:58px}header .wrap{height:59px}.model{display:none}.brand{font-size:20px}.brand svg{width:31px;height:31px}.meta{bottom:8px;font-size:11px}#sampleTag{font-size:10px;padding:2px 7px}.toolbar{min-height:49px}footer.row{align-items:start;flex-direction:column}.mount{border-radius:10px}#savepng{font-size:11px}.toolbar button{padding:6px}.toolbar #zoom{width:min(18vw,110px)}}
+@media(max-width:430px){.top{padding:0 12px}#views button{padding:5px 8px;font-size:11px}h2{font-size:14px}.toolbar{gap:2px}.toolbar #zoom{width:16vw}.toolbar button{padding:5px}#savepng{gap:3px}.toolbar svg{width:16px}.mount{width:88%}#fit button{font-size:12px}}
+@media(max-width:360px){#fit svg,#savepng svg,h2 svg,#sampleTag{display:none}.toolbar .rule{display:none}}
+#languages button{font-size:12px;padding:6px 11px}
+#languages button[aria-pressed=true]{background:var(--ink);color:white}
+.headerTools{gap:14px}
+#guide,#languages,.brand{white-space:nowrap}
+@media(max-width:540px){
+ .headerTools{gap:7px}
+ #languages button{padding:6px 8px}
+ #guide{padding:8px}
+ #guide span{display:none}
+ .brand{gap:7px;font-size:18px}
+}
+@media(max-width:380px){
+ #languages button{padding:6px;font-size:11px}
+ .brand{font-size:16px;gap:5px}
+ .brand svg{width:24px;height:24px}
+ header .wrap,.headerTools{gap:4px}
+ #guide{padding:6px}
+ #sampleTag{display:none}
+}
+</style>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#232429" rx="9"/><path fill="#ff7836" d="M7 17h2v-4h3v-3h3V8h6v2h3v3h3v4h2v3H7z"/><path fill="#fff" d="M6 22h24v2H6zm5 4h14v2H11z"/></svg>Zero Splash<span class="model">Cardputer Zero</span></div>
+<div class="row headerTools">
+<div class="pills" id="languages" role="group" data-label="language">
+<button lang="ja" aria-pressed="true">日本語</button>
+<button lang="en" aria-pressed="false">English</button>
+</div>
+<button id="guide" data-i="help" data-label="help" data-tip="help"><span data-msg="help"></span></button>
+</div></div></header>
+<div class="wrap">
+<div class="intro"><h1><span data-msg="heading"></span></h1><p><span data-msg="intro"></span></p></div>
+<main>
+<section class="preview">
+<div class="row top"><h2 data-i="monitor"><span data-msg="preview"></span><span id="sampleTag"><span data-msg="sample"></span></span></h2>
+<div class="pills" id="views" role="group" data-label="orientation"><button aria-pressed="true"><span data-msg="device"></span></button><button aria-pressed="false"><span data-msg="transfer"></span></button></div></div>
+<div class="stage">
+<div class="mount" id="mount"><canvas id="screen" width="320" height="170" tabindex="0" data-tip="move" data-label="canvas"></canvas></div>
+<div class="meta"><span id="dims">320 × 170 px</span>　·　RGB565</div></div>
+<div class="toolbar">
+<button id="minus" data-i="minus" data-label="minus" data-tip="minus"></button>
+<input id="zoom" type="range" min="10" max="400" value="100" data-label="zoom">
+<button id="plus" data-i="plus" data-label="plus" data-tip="plus"></button><output id="amount" for="zoom">100%</output>
+<div class="rule"></div>
+<button id="rotate" data-i="rotate" data-label="rotate" data-tip="rotate"></button>
+<button id="center" data-i="center" data-label="center" data-tip="center"></button>
+<button id="savepng" data-i="image" data-tip="saveTip"><span data-msg="png"></span></button></div>
+</section>
+<section class="controls">
+<div class="top row"><h2 data-i="adjust"><span data-msg="settings"></span></h2><button id="reset" data-i="reset"><span data-msg="reset"></span></button></div>
+<input id="file" type="file" accept=".png,image/png" hidden>
+<button id="drop" data-i="upload"><span id="filename"></span><small id="fileinfo"></small></button>
+<div role="alert" id="err"></div>
+<div class="field"><div class="label"><span data-msg="layout"></span></div>
+<div class="pills" role="group" data-label="layout" id="fit">
+<button aria-pressed="true" data-i="fit"><span data-msg="fit"></span></button><button aria-pressed="false" data-i="crop"><span data-msg="crop"></span></button><button aria-pressed="false" data-i="stretch"><span data-msg="stretch"></span></button></div></div>
+<label class="setting row"><span data-msg="background"></span><span class="colorbox"><input type="color" id="bg" value="#000000"><span id="hex">#000000</span></span></label>
+<label class="setting row"><span data-msg="smooth"></span><input id="smooth" type="checkbox" role="switch" checked></label>
+<div class="export"><button id="save" data-i="download"><span data-msg="save"></span></button><small>CardputerZero_logo.bin　·　110,669 B</small></div>
+</section>
+</main>
+<footer class="row"><span data-i="lock"><span data-msg="privacy"></span></span><span id="status" role="status"></span></footer>
+<p class="disclaimer" data-msg="unofficial"></p>
+</div>
+<dialog id="help" aria-labelledby="helpTitle">
+<div class="row"><h2 id="helpTitle"><span data-msg="helpTitle"></span></h2><button id="close" data-i="x" data-label="close"></button></div>
+<div lang="ja">
+<ol><li>本体で見せたい向きの PNG を選びます。推奨サイズは <b>320 × 170 px</b> です。縦向きの転送用画像をお持ちの場合は、回転ボタンで右に90度回してください。</li>
+<li>プレビューをドラッグして位置を調整します。ドット絵には「拡大縮小をなめらかにする」をオフにすると輪郭がくっきりします。透明部分と余白には背景色が入ります。</li>
+<li>「起動ロゴを保存」で出力した <code>CardputerZero_logo.bin</code> を、microSD の <code>config.txt</code> と同じフォルダにコピーします。</li>
+<li><code>config.txt</code> をバックアップしてから、既存の <code>splash_screen=</code> の行を次の内容に変更し、再起動します。<p><code>splash_screen=CardputerZero_logo.bin</code></p></li></ol>
+<p class="note">Cardputer Zero 用の Splash ASM v1 形式です。画像を左に90度回転して RGB565 で記録します。表示の切り替えは BIN の内容には影響しません。「PNG 保存」は表示中の向きで画像を保存します。</p>
+<small>元の BIN と設定を残しておけば、設定を戻すだけで復元できます。Linux 起動後のロゴは別途設定されている場合があります。</small>
+</div>
+<div lang="en" hidden>
+<ol>
+<li>Choose a PNG in the orientation you want on the device. For best results, use <b>320 × 170 px</b>. If you have a portrait image already rotated for LCD transfer, rotate it 90° clockwise.</li>
+<li>Drag the preview to reposition the image. For crisp pixel art, turn off “Smooth scaling”. The background color fills transparent areas and margins.</li>
+<li>Click “Save boot logo (.bin)” and copy <code>CardputerZero_logo.bin</code> to the folder containing <code>config.txt</code> on the microSD card.</li>
+<li>Back up <code>config.txt</code>, replace the existing <code>splash_screen=</code> line with the line below, then restart the device.<p><code>splash_screen=CardputerZero_logo.bin</code></p></li>
+</ol>
+<p class="note">Zero Splash rotates the image 90° counterclockwise and stores RGB565 pixels in a Splash ASM v1 file for Cardputer Zero. Switching views leaves the BIN unchanged. “Save PNG” uses the current preview orientation.</p>
+<small>Keep the original BIN and settings to restore the previous logo. Linux may display a separate logo later in the boot process.</small>
+</div>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const messages={
+ title:{ja:"Zero Splash — Cardputer Zero 起動ロゴ作成",en:"Zero Splash — Cardputer Zero Boot Logo Maker"},
+ language:{ja:"表示言語",en:"Language"},
+ help:{ja:"使い方",en:"Help"},
+ heading:{ja:"起動ロゴを作成",en:"Create a boot logo"},
+ intro:{ja:"PNG 画像を Cardputer Zero の起動用バイナリに変換します。",en:"Turn a PNG into a boot logo for your Cardputer Zero."},
+ preview:{ja:"プレビュー",en:"Preview"},
+ sample:{ja:"サンプル",en:"Sample"},
+ orientation:{ja:"表示方向",en:"Preview orientation"},
+ device:{ja:"本体表示",en:"Device"},
+ transfer:{ja:"転送データ",en:"Transfer"},
+ move:{ja:"ドラッグまたは矢印キーで位置を調整",en:"Drag or use the arrow keys to move the image"},
+ canvas:{ja:"起動ロゴ。矢印キーで位置を調整できます。",en:"Boot logo. Use the arrow keys to move the image."},
+ minus:{ja:"縮小",en:"Zoom out"},
+ plus:{ja:"拡大",en:"Zoom in"},
+ rotate:{ja:"右に90度回転",en:"Rotate 90° clockwise"},
+ center:{ja:"中央に戻す",en:"Center image"},
+ zoom:{ja:"拡大率",en:"Zoom"},
+ saveTip:{ja:"プレビューの向きで PNG を保存",en:"Save a PNG in the current preview orientation"},
+ png:{ja:"PNG 保存",en:"Save PNG"},
+ settings:{ja:"画像設定",en:"Image settings"},
+ reset:{ja:"リセット",en:"Reset"},
+ choose:{ja:"PNG 画像を選択",en:"Choose a PNG"},
+ drop:{ja:"または、ここにドラッグ＆ドロップ",en:"or drag and drop it here"},
+ change:{ja:"画像を変更",en:"Change image"},
+ layout:{ja:"画像の配置",en:"Image placement"},
+ fit:{ja:"全体表示",en:"Fit"},
+ crop:{ja:"切り抜き",en:"Fill"},
+ stretch:{ja:"引き伸ばし",en:"Stretch"},
+ background:{ja:"背景色",en:"Background color"},
+ smooth:{ja:"拡大縮小をなめらかにする",en:"Smooth scaling"},
+ save:{ja:"起動ロゴを保存 (.bin)",en:"Save boot logo (.bin)"},
+ unofficial:{ja:"Zero Splash は非公式ツールです。M5Stack との提携や同社による公認はありません。",en:"Zero Splash is an unofficial tool. It is not affiliated with or endorsed by M5Stack."},
+ privacy:{ja:"画像は端末内で処理され、外部に送信されません。",en:"Your images stay on this device."},
+ helpTitle:{ja:"起動ロゴの使い方",en:"How to use Zero Splash"},
+ close:{ja:"閉じる",en:"Close"},
+ loading:{ja:"読み込み中…",en:"Loading…"},
+ badType:{ja:"PNG ファイルを選択してください。",en:"Choose a PNG file."},
+ tooLarge:{ja:"画像が大きすぎます。縮小して再度お試しください。",en:"This image is too large. Resize it and try again."},
+ decode:{ja:"PNG を読み込めませんでした。",en:"Could not read this PNG."},
+ unchanged:{ja:"プレビューは変更していません。",en:"The preview is unchanged."},
+ noFile:{ja:"ファイルを生成できませんでした。",en:"Could not create the file."},
+ badLength:{ja:"BIN の長さが一致しません。",en:"The BIN file has an unexpected size."},
+ saving:{ja:"{file} の保存を開始しました。",en:"Started downloading {file}."},
+};
+const languageKey='zero-splash.language';
+function initialLanguage(){
+ try{
+  const saved=localStorage.getItem(languageKey);
+  if(saved==='ja'||saved==='en')return saved;
+ }catch{} // Local files and private browsing may block storage.
+ return /^ja(-|$)/i.test(navigator.language)?'ja':'en';
+}
+let language=initialLanguage();
+const t=key=>messages[key][language];
+let errorKey='',statusKey='',downloadName='';
+function showError(key=''){
+ errorKey=key;
+ const keep=['badType','tooLarge','decode'].includes(key);
+ $('err').textContent=key?t(key)+(keep?' '+t('unchanged'):''):'';
+}
+function showStatus(key='',file=''){
+ statusKey=key;downloadName=file;
+ $('status').textContent=key?t(key).replace('{file}',()=>file):'';
+}
+function updateFileInfo(){
+ const loaded=$('sampleTag').hidden;
+ if(!loaded)$('filename').textContent=t('choose');
+ $('fileinfo').textContent=loaded?source.width+' × '+source.height+' px · '+t('change'):t('drop');
+}
+function setLanguage(lang){
+ language=lang;
+ document.documentElement.lang=lang;
+ document.title=t('title');
+ document.querySelectorAll('[data-msg]').forEach(el=>el.textContent=t(el.dataset.msg));
+ document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.label)));
+ document.querySelectorAll('[data-tip]').forEach(el=>el.title=t(el.dataset.tip));
+ document.querySelectorAll('#help [lang]').forEach(el=>el.hidden=el.lang!==lang);
+ for(const button of $('languages').children)button.setAttribute('aria-pressed',String(button.lang===lang));
+ updateFileInfo();
+ showError(errorKey);
+ showStatus(statusKey,downloadName);
+}
+for(const button of $('languages').children)button.onclick=()=>{
+ setLanguage(button.lang);
+ try{localStorage.setItem(languageKey,button.lang)}catch{} // Still works for this session.
+};
+const paths={
+ help:'M10 9a2.2 2.2 0 1 1 3.4 2c-1 .6-1.4 1.1-1.4 2.5M12 17h.01 M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+ monitor:'M4 4h16q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V6q0-2 2-2 M12 17v4m-4 0h8',
+ adjust:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ upload:'M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5',
+ download:'M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3',
+ reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',rotate:'M21 10a9 9 0 1 0-2 8M21 4v6h-6',
+ center:'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.01',
+ minus:'M5 12h14',plus:'M5 12h14M12 5v14',x:'M5 5l14 14M19 5 5 19',
+ fit:'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M7 9h10v6H7z',
+ crop:'M6 2v16h16M2 6h16v16',stretch:'M3 5h18v14H3zM6 12h12m-9-3-3 3 3 3m6-6 3 3-3 3',
+ image:'M3 3h18v18H3zM3 17l6-6 4 4 3-3 5 5M15 8h1',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3'
+};
+document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[e.dataset.i]+'"/></svg>'));
+const W=320,H=170;
+function canvas(w,h){
+ const c=document.createElement('canvas');c.width=w;c.height=h;return c;
+}
+
+// Splash ASM v1 subset. Field definitions and device references are in FORMAT.md.
+const DATA_ONLY=1,SWALLOW_ERRORS=0x80;
+class SplashWriter {
+ constructor(size){
+  this.data=new Uint8Array(size);
+  this.fields=new DataView(this.data.buffer);
+  this.offset=0;
+  this.outputs=0;
+  this.ascii('SPLASH ASM'.padEnd(15,'\0'));
+  this.byte(1);
+ }
+ byte(n){this.fields.setUint8(this.offset++,n)}
+ le16(n){this.fields.setUint16(this.offset,n,true);this.offset+=2}
+ le32(n){this.fields.setUint32(this.offset,n,true);this.offset+=4}
+ ascii(s){for(const c of s)this.byte(c.charCodeAt(0))}
+ append(data){this.data.set(data,this.offset);this.offset+=data.length}
+ define(bus,settings,hz){
+  this.byte(0x01);
+  this.ascii(bus.padEnd(4,' '));
+  this.byte(settings.length+4); // Includes the 32-bit clock rate.
+  this.byte(0); // v1 port
+  this.le16(0); // Reserved
+  this.append(settings);
+  this.le32(hz);
+  return this.outputs++;
+ }
+ delay(us){this.byte(0x00);this.le32(us)}
+ send(output,flags,payload){
+  this.byte(0x10);
+  this.byte(output);
+  this.byte(flags);
+  this.le16(payload.length);
+  this.append(payload);
+ }
+ finish(){
+  if(this.offset!==this.data.length)throw Error(t('badLength'));
+  return this.data;
+ }
+}
+
+// Cardputer Zero boot profile. These are panel-specific tuning values,
+// not universal ST7789V3 defaults. See FORMAT.md for the C2/E8 exceptions.
+const panel={
+ columns:240, backlightIO:10, spiHz:25000000, i2cHz:100000,
+ sleepOutUs:120000, displayOnGapUs:1,
+ porch:{back:5,front:5,idle:3,partial:3},
+ gate:{high:0,low:5},vcom:63,vcomOffset:26,vrh:15,vdv:32,frameRateCode:1,
+ power:{avdd:2,avcl:2,vds:1,booster:3},
+ equalization:{seq:9,spret:9,geq:8},
+ gamma:{
+  common:{v0:0,v1:5,v2:9,v4:9,v6:8,v61:40,v63:13},
+  positive:{j0:1,v13:4,v20:40,v27:3,v36:3,v43:63,j1:0,v50:7,v57:19,v59:20,v62:48},
+  negative:{j0:0,v13:3,v20:36,v27:2,v36:3,v43:50,j1:3,v50:11,v57:20,v59:19,v62:47}
+ }
+};
+const ST={
+ SLPOUT:0x11,INVON:0x21,DISPON:0x29,CASET:0x2a,RASET:0x2b,RAMWR:0x2c,
+ MADCTL:0x36,COLMOD:0x3a,PORCTRL:0xb2,GCTRL:0xb7,VCOMS:0xbb,LCMCTRL:0xc0,
+ VDVVRHEN:0xc2,VRHS:0xc3,VDVS:0xc4,VCMOFSET:0xc5,FRCTRL2:0xc6,
+ PWCTRL1:0xd0,PVGAMCTRL:0xe0,NVGAMCTRL:0xe1,PWCTRL2:0xe8,EQCTRL:0xe9
+};
+const pair=(high,low)=>(high<<4)|low;
+function gammaFields(g){
+ // ST7789V3 9.2.25–26: pack voltage points and junction selectors into 14 parameters.
+ return [pair(g.v63,g.v0),g.v1,g.v2,g.v4,g.v6,pair(g.j0,g.v13),g.v20,
+         pair(g.v36,g.v27),g.v43,pair(g.j1,g.v50),g.v57,g.v59,g.v61,g.v62];
+}
+function enableBacklight(writer,bus){
+ // M5IOE1 high bank covers IO9..IO14. Write full registers as required at boot.
+ const GPIO_M_H=0x04,GPIO_DRV_H=0x14,GPIO_O_H=0x06;
+ const bit=1<<(panel.backlightIO-9),bankMask=(1<<6)-1;
+ const write=(reg,value)=>writer.send(bus,SWALLOW_ERRORS,[reg,value]);
+ write(GPIO_M_H,bit);              // Output
+ write(GPIO_DRV_H,bankMask & ~bit); // Push-pull on IO10
+ write(GPIO_O_H,bit);              // High
+}
+function configureDisplay(writer,spi,i2c){
+ const lcd=(cmd,...params)=>writer.send(spi,0,[cmd,...params]);
+ const {porch,gate,power,equalization,gamma}=panel;
+ lcd(ST.SLPOUT);
+ enableBacklight(writer,i2c);
+ writer.delay(panel.sleepOutUs);
+ lcd(ST.COLMOD,0b101); // 16-bit RGB565 over the control interface
+ lcd(ST.VCMOFSET,panel.vcomOffset);
+ lcd(ST.MADCTL,0); // Native portrait addressing
+ lcd(ST.PORCTRL,porch.back,porch.front,0,pair(porch.idle,porch.idle),pair(porch.partial,porch.partial));
+ lcd(ST.GCTRL,pair(gate.high,gate.low));
+ lcd(ST.VCOMS,panel.vcom);
+ const XBGR=1<<5,XMX=1<<3,XMH=1<<2;
+ lcd(ST.LCMCTRL,XBGR|XMX|XMH);
+ lcd(ST.VDVVRHEN,1); // Single CMDEN parameter used by the boot profile
+ lcd(ST.VRHS,panel.vrh);
+ lcd(ST.VDVS,panel.vdv);
+ lcd(ST.FRCTRL2,panel.frameRateCode);
+ lcd(ST.PWCTRL1,0xa4,(power.avdd<<6)|(power.avcl<<4)|power.vds);
+ lcd(ST.PWCTRL2,power.booster);
+ lcd(ST.EQCTRL,equalization.seq,equalization.spret,equalization.geq);
+ lcd(ST.PVGAMCTRL,...gammaFields({...gamma.common,...gamma.positive}));
+ lcd(ST.NVGAMCTRL,...gammaFields({...gamma.common,...gamma.negative}));
+ lcd(ST.INVON);
+ // DCS addresses are big-endian, inclusive. Center the 170 visible columns.
+ const address=n=>[n>>>8,n&255];
+ const left=(panel.columns-H)/2;
+ lcd(ST.CASET,...address(left),...address(left+H-1));
+ lcd(ST.RASET,...address(0),...address(W-1));
+}
+function encode(rgba){
+ const writer=new SplashWriter(110669);
+ // SPI pin order: COPI, CIPO, SCLK, CS, DC. v1 stores each mode bit plus one.
+ const cpol=0,cpha=0,csActiveHigh=0;
+ const spi=writer.define('SPI',[10,9,11,8,25,cpol+1,cpha+1,csActiveHigh+1],panel.spiHz);
+ const i2c=writer.define('I2C',[2,3,0x4f,0],panel.i2cHz); // SDA, SCL, address, reserved
+ configureDisplay(writer,spi,i2c);
+ // LCD (x,y) -> transfer (y,319-x). RAMWR only precedes the first scanline.
+ const line=new Uint8Array(1+H*2);
+ line[0]=ST.RAMWR;
+ const pixels=line.subarray(1);
+ for(let row=0;row<W;row++){
+  const x=W-1-row;
+  for(let y=0;y<H;y++){
+   const p=4*(y*W+x);
+   const rgb=((rgba[p]&248)<<8)|((rgba[p+1]&252)<<3)|(rgba[p+2]>>3);
+   pixels[2*y]=rgb>>>8;
+   pixels[2*y+1]=rgb&255;
+  }
+  if(row===0)writer.send(spi,0,line);
+  else writer.send(spi,DATA_ONLY,pixels);
+ }
+ writer.delay(panel.displayOnGapUs);
+ writer.send(spi,0,[ST.DISPON]);
+ return writer.finish();
+}
+// Original 320 x 170 sample, drawn on a pixel grid.
+function sample(){
+ const c=canvas(W,H),g=c.getContext('2d');
+ const box=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h))};
+ let seed=741;const rnd=n=>{seed=(seed*16807)%2147483647;return Math.floor(seed*n/2147483647)};
+ const ramp=(y,h,palette)=>{
+  for(let j=0;j<h;j++){
+   const t=Math.floor(j/3)*3*(palette.length-1)/h,k=Math.floor(t);
+   const rgb=palette[k].map((v,i)=>Math.round(v+(palette[k+1][i]-v)*(t-k)));
+   box(0,y+j,W,1,'rgb('+rgb.join(',')+')');
+  }
+ };
+ ramp(0,111,[[53,48,111],[147,78,157],[219,99,137],[254,136,97],[255,200,121],[255,224,141]]);
+ for(let n=0;n<78;n++){
+  const x=rnd(320),y=rnd(51);box(x,y,1,1,'#ffecc8');
+  if(n%13===0){box(x-1,y,3,1,'#ffdaa5');box(x,y-2,1,5,'#ffeab5')}
+ }
+ for(let y=-29;y<=29;y++){
+  const d=Math.round(Math.sqrt(29*29-y*y));
+  box(145-d,70+y,d*2+1,1,y<6?'#fff7c3':'#ffec9a');
+ }
+ for(const [x,y,w] of [[4,42,76],[63,55,41],[202,37,73],[229,41,84],[181,59,42],[275,24,65],[74,74,58],[159,80,62],[23,65,48]]){
+  for(let n=0;n<12;n++)box(x+rnd(w*.65),y-rnd(6),rnd(w*.4)+5,rnd(2)+1,y<50?'#fa8a98':'#ffb077');
+  box(x,y,w,1,'#ffcf98');
+ }
+ for(const [x,y] of [[184,50],[192,46],[197,55],[84,40]]){
+  box(x-2,y-1,2,1,'#5c375c');box(x,y,1,1,'#5c375c');box(x+1,y-1,2,1,'#5c375c');
+ }
+ function ridge(pts,bottom,col,noise){
+  for(let i=1;i<pts.length;i++){
+   let [x0,y0]=pts[i-1],[x1,y1]=pts[i];
+   for(let x=x0;x<x1;x++){let y=Math.round(y0+(x-x0)/(x1-x0)*(y1-y0))-rnd(noise);box(x,y,1,bottom-y,col)}
+  }
+ }
+ ridge([[0,73],[47,60],[76,83],[94,78],[136,97],[177,85],[194,90],[244,63],[273,78],[320,52]],112,'#c05b81',3);
+ ridge([[0,66],[44,89],[68,76],[111,99],[133,102],[172,96],[205,81],[219,84],[255,69],[271,75],[320,53]],112,'#84477e',2);
+ ridge([[0,77],[31,83],[57,96],[87,94],[119,106],[136,108],[165,105],[190,101],[230,88],[252,92],[320,67]],112,'#523668',4);
+ ramp(111,59,[[255,178,105],[210,101,135],[112,70,136],[46,40,84]]);
+ for(let n=0;n<350;n++)box(rnd(320),111+rnd(59),2+rnd(22),1,['#ffbc923d','#421f5c33','#ffad9638'][rnd(3)]);
+ for(let y=111;y<160;y++){
+  let d=4+rnd(19);box(145-d+rnd(10)-5,y,2*d,1,y<131?'#ffdd8b':'#ff9177');
+  if(y%3===0)box(118+rnd(48),y,4+rnd(10),1,'#fff6c2');
+ }
+ const night='#1c1a38';
+ function pine(x,y,h,color){
+  box(x-1,y-h,2,h,color);
+  for(let j=1;j<10;j++){
+   let a=y-h+Math.floor(j*h*.081);
+   for(let v=0;v<h*.17;v++){
+    let d=Math.floor((v+1)*(.30+j*.085))+rnd(2);
+    box(x-d,a+v,d*2+1,1,color);
+   }
+  }
+ }
+ for(let x=0;x<320;x+=3+rnd(4))if(x<89||x>200)pine(x,112,5+rnd(11)+Math.max(0,Math.abs(x-144)-65)*.18,'#38265b');
+ ridge([[0,96],[27,100],[55,107],[105,112],[108,115],[0,115]],116,'#38265b',2);
+ ridge([[177,115],[198,110],[255,104],[320,85]],117,'#38265b',2);
+ for(const [x,h] of [[1,91],[21,76],[37,58],[54,44],[65,26],[73,21],[290,67],[307,89],[319,65],[277,45],[267,34]])pine(x,146,h,night);
+ ridge([[0,116],[59,136],[105,149],[141,161],[185,162],[204,139],[198,134],[218,128],[258,129],[320,114]],171,night,3);
+ for(let x=0;x<320;x+=3)if(x<87||x>255)pine(x,176,14+Math.abs(150-x)*.24+rnd(12),night);
+ // Cat looking across the lake.
+ const sprite=['11          11','1211      1121','12221111112221','12222222222221','12222222222221','12222222222221','12222222222221',' 122222222221 ','  1333333331  ','  1444444441  ','   12222221   ','  1222222221  ','  1222222221  ',' 122222222221 ',' 122222222221 ',' 122222222221 ',' 122222222221 ',' 111111111111 '];
+ const colors=[null,night,'#fff0c7','#ffae37','#ef552b'];
+ sprite.forEach((s,y)=>[...s].forEach((v,x)=>{if(+v)box(220+x*2,94+y*2,2,2,colors[+v])}));
+ for(let x=0;x<21;x++){let y=125+Math.round(3*Math.sin(x*.28));box(242+x,y-1,2,6,night);box(242+x,y,1,4,'#ffd09b')}
+ for(let x=0;x<17;x++)box(241+x,110+Math.round(1.5*Math.sin(x*.36)),1,3,'#ff5627');
+ return c;
+}
+let source=sample(),angle=0,fit=0,vertical=false,dx=0,dy=0,last,drag=null,job=0;
+const lcd=canvas(W,H),ctx=lcd.getContext('2d',{willReadFrequently:true}),screenEl=$('screen'),zoom=$('zoom');
+function select(id,index){
+ [...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+}
+function render(){
+ const sw=source.width,sh=source.height,r=angle%2;
+ let w=r?sh:sw,h=r?sw:sh;
+ const scale=(fit===1?Math.max:Math.min)(W/w,H/h),z=zoom.valueAsNumber/100;
+ w=Math.max(1,Math.round((fit===2?W:w*scale)*z));h=Math.max(1,Math.round((fit===2?H:h*scale)*z));
+ dx=Math.round(Math.max(1-w-Math.floor((W-w)/2),Math.min(W-1-Math.floor((W-w)/2),dx)));
+ dy=Math.round(Math.max(1-h-Math.floor((H-h)/2),Math.min(H-1-Math.floor((H-h)/2),dy)));
+ ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.imageSmoothingEnabled=$('smooth').checked;ctx.imageSmoothingQuality='high';
+ ctx.translate(Math.floor((W-w)/2)+dx+w/2,Math.floor((H-h)/2)+dy+h/2);
+ ctx.rotate(angle*Math.PI/2);
+ if(r)[w,h]=[h,w];
+ ctx.drawImage(source,-w/2,-h/2,w,h);ctx.restore();
+ last=ctx.getImageData(0,0,W,H);
+ const a=last.data;
+ // Expand back to 8 bits for preview, preserving the exact upper bits written to the LCD.
+ for(let i=0;i<a.length;i+=4){
+  a[i]=(a[i]&248)|(a[i]>>5);a[i+1]=(a[i+1]&252)|(a[i+1]>>6);a[i+2]=(a[i+2]&248)|(a[i+2]>>5);
+ }
+ ctx.putImageData(last,0,0);
+ screenEl.width=vertical?H:W;screenEl.height=vertical?W:H;
+ const view=screenEl.getContext('2d');
+ if(vertical)view.setTransform(0,-1,1,0,0,W);
+ view.drawImage(lcd,0,0);
+ $('dims').textContent=screenEl.width+' × '+screenEl.height+' px';
+ $('mount').classList.toggle('vertical',vertical);
+ $('hex').textContent=$('bg').value.toUpperCase();
+ $('amount').value=zoom.value+'%';
+ if(statusKey!=='loading')showStatus();
+}
+function position(){dx=dy=0;zoom.value=100;render()}
+function reset(){
+ drag=null;angle=fit=0;vertical=false;select('views',0);select('fit',0);$('smooth').checked=true;$('bg').value='#000000';position()
+}
+[...$('views').children].forEach((b,i)=>b.onclick=()=>{drag=null;vertical=!!i;select('views',i);render()});
+[...$('fit').children].forEach((b,i)=>b.onclick=()=>{fit=i;select('fit',i);position()});
+$('rotate').onclick=()=>{angle=(angle+1)%4;position()};
+$('center').onclick=()=>{dx=dy=0;render()};
+$('reset').onclick=reset;
+$('guide').onclick=()=>$('help').showModal();
+$('close').onclick=()=>$('help').close();
+$('minus').onclick=()=>{zoom.value=zoom.valueAsNumber-10;render()};
+$('plus').onclick=()=>{zoom.value=zoom.valueAsNumber+10;render()};
+zoom.oninput=$('smooth').oninput=$('bg').oninput=render;
+screenEl.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ screenEl.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx,dy};
+};
+screenEl.onlostpointercapture=()=>drag=null;
+screenEl.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const rect=screenEl.getBoundingClientRect(),x=(e.clientX-drag.x)*screenEl.width/rect.width,y=(e.clientY-drag.y)*screenEl.height/rect.height;
+ dx=drag.dx+(vertical?-y:x);dy=drag.dy+(vertical?x:y);render()
+};
+screenEl.onkeydown=e=>{
+ const dir={ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowRight:[1,0],ArrowDown:[0,1]}[e.key];
+ if(!dir)return;
+ e.preventDefault();const [x,y]=dir.map(v=>v*(e.shiftKey?10:1));
+ dx+=vertical?-y:x;dy+=vertical?x:y;render()
+};
+async function loadPNG(file){
+ if(!file)return;
+ const ticket=++job;
+ $('save').disabled=$('savepng').disabled=true;
+ showError();showStatus('loading');
+ let url;
+ try{
+  const data=new DataView(await file.slice(0,24).arrayBuffer());
+  if(ticket!==job)return;
+  if(data.byteLength!==24||data.getUint32(0)!==0x89504e47||data.getUint32(4)!==0x0d0a1a0a||data.getUint32(12)!==0x49484452)return showError('badType');
+  const w=data.getUint32(16),h=data.getUint32(20);
+  if(w*h>33554432||Math.max(w,h)>16384)return showError('tooLarge');
+  url=URL.createObjectURL(file);
+  const img=new Image();img.src=url;
+  await img.decode();
+  if(ticket!==job)return;
+  const next=canvas(img.naturalWidth,img.naturalHeight);
+  next.getContext('2d').drawImage(img,0,0);
+  source=next;
+  $('filename').textContent=file.name;
+  $('sampleTag').hidden=true;
+  updateFileInfo();
+  reset();
+ }catch{
+  if(ticket===job)showError('decode');
+ }finally{
+  if(url)URL.revokeObjectURL(url);
+  if(ticket===job){$('save').disabled=$('savepng').disabled=false;showStatus()}
+ }
+}
+$('drop').onclick=()=>$('file').click();
+$('file').onchange=e=>{loadPNG(e.target.files[0]);e.target.value=''};
+document.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')};
+document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');loadPNG(e.dataTransfer.files[0])};
+function download(blob,name){
+ if(!blob)return showError('noFile');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ showStatus('saving',name);
+}
+$('savepng').onclick=()=>screenEl.toBlob(blob=>download(blob,'logo-'+screenEl.width+'x'+screenEl.height+'.png'),'image/png');
+$('save').onclick=()=>download(new Blob([encode(last.data)],{type:'application/octet-stream'}),'CardputerZero_logo.bin');
+setLanguage(language);
+reset();
+</script>
+</html>
