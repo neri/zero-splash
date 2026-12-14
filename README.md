@@ -1,58 +1,40 @@
 # Zero Splash
 
-Turn a PNG into a boot logo for the **M5Stack Cardputer Zero**. Compose the image in landscape orientation, preview it in RGB565, and download a boot-ready `.bin` file.
+Create a custom boot logo for the **M5Stack Cardputer Zero** from a photo, illustration, or pixel art. Preview the result in your browser and download the file for your microSD card.
 
-![Device](assets/real-device.jpg)
+**[Open Zero Splash](https://neri.github.io/zero-splash/)** · [Install the logo](#install-on-the-cardputer-zero)
 
-**Zero Splash is an unofficial tool. It is not affiliated with or endorsed by M5Stack.**
+![A Cardputer Zero displaying a custom boot logo](assets/real-device.jpg)
 
-Zero Splash runs entirely in your browser. The single HTML file works offline, requires no installation, and keeps your images on your device.
+Zero Splash works in English and Japanese. Your images stay on your device. To use it offline, download [docs/index.html](docs/index.html) and open it in your browser. No installation is required.
 
-![Zero Splash in English with a sunset preview, image settings, and the Save boot logo button](assets/preview-en.png)
+Zero Splash is an unofficial tool. It is not affiliated with or endorsed by M5Stack.
 
 ## Create a boot logo
 
-1. Visit [neri.github.io/zero-splash](https://neri.github.io/zero-splash/) in your browser.
-2. Click **Choose a PNG** or drop a PNG onto the page. For best results, use a **320 × 170 px** image in the orientation you want on the device. The app handles rotation for the LCD automatically.
-3. In **Device** view, choose a placement mode, then drag the image and adjust the zoom. **Background color** fills transparent areas and margins.
+1. Click **Choose an image** or drop a file onto the page. You can also try the built-in sunset scene.
+2. In **Device** view, arrange the image as you want it to appear on the screen. For best results, start with a **320 × 170 px** landscape image.
+3. Choose **Fit** to show the whole image, **Fill** to crop it to the screen, or **Stretch** to match the screen dimensions. Drag the preview to reposition the image and use the slider to zoom.
 4. Click **Save boot logo (.bin)** to download `CardputerZero_logo.bin`.
 
-To try the app before choosing a file, export the built-in sunset scene.
+![Zero Splash showing the sunset preview, image settings, and Save boot logo button](assets/preview-en.png)
 
-### Language
+You can use any image format your browser supports, including common formats such as PNG, JPEG, BMP, and WebP. Animated images become still logos. If an image is too large, resize it and try again.
 
-The interface and **Help** are available in English and Japanese. On first use, the app opens in Japanese if your browser's primary language is Japanese and in English otherwise. You can switch languages without losing your edits. If browser storage is available, the app remembers your choice. Reloading the page starts a new editing session with the sample image.
+### Editing tips
 
-### Editing controls
-
-| Control | Effect |
-| --- | --- |
-| **Fit** | Shows the whole image at 100% zoom and preserves its aspect ratio. |
-| **Fill** | Covers the screen at 100% zoom and crops the excess. Drag to choose the visible area. |
-| **Stretch** | Matches the screen dimensions at 100% zoom, even if the aspect ratios differ. |
-| **Smooth scaling** | Turn this off to keep pixel art sharp when resizing. |
-| **Rotate 90° clockwise** | Rotates the image itself. Use this once for a portrait PNG already rotated counterclockwise for LCD transfer. |
-| **Center image** | Centers the image at the current zoom level. |
-| **Reset** | Restores the default editing settings and keeps the selected image and language. |
-
-Rotating the image or selecting a placement mode recenters it and resets zoom to 100%. For precise positioning, click the preview and use the arrow keys to move one pixel at a time. Hold Shift to move ten pixels.
-
-### Preview and export
-
-| View | **Save PNG** | **Save boot logo (.bin)** |
-| --- | --- | --- |
-| **Device** | Landscape preview, 320 × 170 px | `CardputerZero_logo.bin` |
-| **Transfer** | LCD transfer order, 170 × 320 px | Identical BIN for the same edits |
-
-Both PNG exports use the reduced colors shown in the preview. Switching the view or language leaves the boot logo data unchanged.
+- **Pixel art** — Turn off **Smooth scaling** to keep edges sharp.
+- **Transparency and margins** — Choose a **Background color** to fill empty areas.
+- **Fine adjustments** — Click the preview and use the arrow keys to move one pixel at a time. Hold Shift to move ten pixels.
+- **Orientation** — Use **Rotate 90° clockwise** to turn the image. Switching between **Device** and **Transfer** only changes the preview and the orientation of **Save PNG** exports. Both views produce the same boot logo file.
 
 ## Install on the Cardputer Zero
 
-These steps apply to a Cardputer Zero that already uses a `splash_screen=` entry in `config.txt`.
+These steps apply if your microSD card already has a `splash_screen=` entry in `config.txt`.
 
 1. Shut down the device, remove the microSD card, and open its boot partition on your computer.
-2. **Back up `config.txt` and the BIN it references.** Leave the original BIN on the card so you can switch back easily.
-3. Copy `CardputerZero_logo.bin` into the same directory as `config.txt`. Check that the filename matches exactly.
+2. **Back up `config.txt` and the logo file it references.** Keep the original logo on the card if possible.
+3. Copy `CardputerZero_logo.bin` into the same folder as `config.txt`. Check that the filename matches exactly.
 4. Replace the existing `splash_screen=` line in `config.txt` with the following line.
 
    ```ini
@@ -61,19 +43,11 @@ These steps apply to a Cardputer Zero that already uses a `splash_screen=` entry
 
 5. Save the file, safely eject the card, put it back in the device, and power on.
 
-To restore the original logo, put back the previous `splash_screen=` line. If you overwrote the original BIN, restore that file from your backup as well.
+To restore the original logo, put back the previous `splash_screen=` line. If you overwrote the original logo file, restore it from your backup as well.
 
-This changes the early firmware splash screen. Linux may display a separate logo later in the boot process.
+This changes the first logo you see at startup. Linux may display a separate logo later in the boot process.
 
-## How it works
+## Further reading
 
-The Cardputer Zero displays the logo in landscape orientation. Its startup sequence writes pixels in portrait order. Zero Splash rotates the finished image **90° counterclockwise** and writes 320 rows of 170 RGB565 pixels, high byte first.
-
-Zero Splash generates the display commands at export time using the [Splash ASM format](https://github.com/raspberrypi/utils/tree/master/splashasm), the LCD and I/O expander register definitions, and [Cardputer Zero settings](FORMAT.md) chosen for compatibility with the original boot logo. Each Splash ASM v1 file is **110,669 bytes**. You do not need the original BIN.
-
-## Documentation
-
-The following guides are in Japanese.
-
-- [Application design](DESIGN.md)
-- [Binary layout and verification](FORMAT.md)
+- [Application design](DESIGN.md) (Japanese)
+- [Boot logo file format and verification](FORMAT.md) (Japanese)

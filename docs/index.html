@@ -9,7 +9,7 @@
 :root{--ink:#212328;--muted:#686b71;--line:#dedfe1;--orange:#ff702c;--paper:#f6f6f4;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
 body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Hiragino Sans","Noto Sans CJK JP",sans-serif}
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;font-weight:600;padding:0;display:inline-flex;gap:7px;align-items:center;justify-content:center;border-radius:8px;transition:background .16s}
-button:hover{background:#eee}button:disabled{cursor:default;opacity:.48}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #ef772a;outline-offset:3px}
+button:hover{background:#eee}button:disabled{cursor:default;opacity:.48}button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid #ef772a;outline-offset:3px}
 svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex:none}
 .wrap{width:min(1120px,93%);margin:auto}
 header{background:white;border-bottom:1px solid var(--line)}
@@ -76,8 +76,8 @@ input[type=checkbox]:checked::before{transform:translateX(15px)}
 .export small{margin-top:10px;display:block;text-align:center;font:12px var(--mono);color:#65666a}
 #err{font-size:13px;color:#aa2912;margin:8px 0}
 #err:empty{display:none}
-footer.row{margin:20px 0 5px;color:var(--muted);font-size:12px}
-.disclaimer{color:var(--muted);font-size:12px;margin:0 0 24px}
+footer.row{margin:20px 0 24px;color:var(--muted);font-size:12px}
+footer p{margin:5px 0 0}
 footer span{display:flex;align-items:center;gap:7px}
 footer svg{height:15px;width:15px}
 #status{font-weight:500;color:#336042}
@@ -95,21 +95,29 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 @media(max-width:360px){#fit svg,#savepng svg,h2 svg,#sampleTag{display:none}.toolbar .rule{display:none}}
 #languages button{font-size:12px;padding:6px 11px}
 #languages button[aria-pressed=true]{background:var(--ink);color:white}
-.headerTools{gap:14px}
+.headerTools{gap:12px}
+#github{display:grid;place-items:center;width:38px;height:38px;border-radius:8px}
+#github:hover{background:#eee}
+#github svg{width:22px;height:22px;stroke:none}
 #guide,#languages,.brand{white-space:nowrap}
 @media(max-width:540px){
  .headerTools{gap:7px}
  #languages button{padding:6px 8px}
  #guide{padding:8px}
+ #github{width:36px;height:36px}
  #guide span{display:none}
  .brand{gap:7px;font-size:18px}
 }
-@media(max-width:380px){
+@media(max-width:400px){
  #languages button{padding:6px;font-size:11px}
  .brand{font-size:16px;gap:5px}
  .brand svg{width:24px;height:24px}
  header .wrap,.headerTools{gap:4px}
  #guide{padding:6px}
+ #github{width:32px;height:32px}
+ #github svg{width:20px;height:20px}
+}
+@media(max-width:380px){
  #sampleTag{display:none}
 }
 </style>
@@ -121,6 +129,9 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 <button lang="en" aria-pressed="false">English</button>
 </div>
 <button id="guide" data-i="help" data-label="help" data-tip="help"><span data-msg="help"></span></button>
+<a id="github" href="https://github.com/neri/zero-splash" target="_blank" rel="noopener noreferrer" data-label="github" data-tip="github">
+<svg viewBox="0 0 98 96" aria-hidden="true"><path d="M41.4395 69.3848C28.8066 67.8535 19.9062 58.7617 19.9062 46.9902C19.9062 42.2051 21.6289 37.0371 24.5 33.5918C23.2559 30.4336 23.4473 23.7344 24.8828 20.959C28.7109 20.4805 33.8789 22.4902 36.9414 25.2656C40.5781 24.1172 44.4062 23.543 49.0957 23.543C53.7852 23.543 57.6133 24.1172 61.0586 25.1699C64.0254 22.4902 69.2891 20.4805 73.1172 20.959C74.457 23.543 74.6484 30.2422 73.4043 33.4961C76.4668 37.1328 78.0937 42.0137 78.0937 46.9902C78.0937 58.7617 69.1934 67.6621 56.3691 69.2891C59.623 71.3945 61.8242 75.9883 61.8242 81.252L61.8242 91.2051C61.8242 94.0762 64.2168 95.7031 67.0879 94.5547C84.4102 87.9512 98 70.6289 98 49.1914C98 22.1074 75.9883 6.69539e-07 48.9043 4.309e-07C21.8203 1.92261e-07 -1.9479e-07 22.1074 -4.3343e-07 49.1914C-6.20631e-07 70.4375 13.4941 88.0469 31.6777 94.6504C34.2617 95.6074 36.75 93.8848 36.75 91.3008L36.75 83.6445C35.4102 84.2188 33.6875 84.6016 32.1562 84.6016C25.8398 84.6016 22.1074 81.1563 19.4277 74.7441C18.375 72.1602 17.2266 70.6289 15.0254 70.3418C13.877 70.2461 13.4941 69.7676 13.4941 69.1934C13.4941 68.0449 15.4082 67.1836 17.3223 67.1836C20.0977 67.1836 22.4902 68.9063 24.9785 72.4473C26.8926 75.2227 28.9023 76.4668 31.2949 76.4668C33.6875 76.4668 35.2187 75.6055 37.4199 73.4043C39.0469 71.7773 40.291 70.3418 41.4395 69.3848Z" fill="black"/></svg>
+</a>
 </div></div></header>
 <div class="wrap">
 <div class="intro"><h1><span data-msg="heading"></span></h1><p><span data-msg="intro"></span></p></div>
@@ -142,7 +153,7 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 </section>
 <section class="controls">
 <div class="top row"><h2 data-i="adjust"><span data-msg="settings"></span></h2><button id="reset" data-i="reset"><span data-msg="reset"></span></button></div>
-<input id="file" type="file" accept=".png,image/png" hidden>
+<input id="file" type="file" accept="image/*" hidden>
 <button id="drop" data-i="upload"><span id="filename"></span><small id="fileinfo"></small></button>
 <div role="alert" id="err"></div>
 <div class="field"><div class="label"><span data-msg="layout"></span></div>
@@ -153,13 +164,15 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 <div class="export"><button id="save" data-i="download"><span data-msg="save"></span></button><small>CardputerZero_logo.bin　·　110,669 B</small></div>
 </section>
 </main>
-<footer class="row"><span data-i="lock"><span data-msg="privacy"></span></span><span id="status" role="status"></span></footer>
-<p class="disclaimer" data-msg="unofficial"></p>
+<footer class="row">
+<div><span data-i="lock"><span data-msg="privacy"></span></span><p data-msg="unofficial"></p></div>
+<span id="status" role="status"></span>
+</footer>
 </div>
 <dialog id="help" aria-labelledby="helpTitle">
 <div class="row"><h2 id="helpTitle"><span data-msg="helpTitle"></span></h2><button id="close" data-i="x" data-label="close"></button></div>
 <div lang="ja">
-<ol><li>本体で見せたい向きの PNG を選びます。推奨サイズは <b>320 × 170 px</b> です。縦向きの転送用画像をお持ちの場合は、回転ボタンで右に90度回してください。</li>
+<ol><li>ブラウザーが対応する画像を、本体で見せたい向きで選びます。推奨サイズは <b>320 × 170 px</b> です。縦向きの転送用画像をお持ちの場合は、回転ボタンで右に90度回してください。</li>
 <li>プレビューをドラッグして位置を調整します。ドット絵には「拡大縮小をなめらかにする」をオフにすると輪郭がくっきりします。透明部分と余白には背景色が入ります。</li>
 <li>「起動ロゴを保存」で出力した <code>CardputerZero_logo.bin</code> を、microSD の <code>config.txt</code> と同じフォルダにコピーします。</li>
 <li><code>config.txt</code> をバックアップしてから、既存の <code>splash_screen=</code> の行を次の内容に変更し、再起動します。<p><code>splash_screen=CardputerZero_logo.bin</code></p></li></ol>
@@ -168,7 +181,7 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 </div>
 <div lang="en" hidden>
 <ol>
-<li>Choose a PNG in the orientation you want on the device. For best results, use <b>320 × 170 px</b>. If you have a portrait image already rotated for LCD transfer, rotate it 90° clockwise.</li>
+<li>Choose an image your browser supports, oriented as you want it to appear on the device. For best results, use <b>320 × 170 px</b>. If you have a portrait image already rotated for LCD transfer, rotate it 90° clockwise.</li>
 <li>Drag the preview to reposition the image. For crisp pixel art, turn off “Smooth scaling”. The background color fills transparent areas and margins.</li>
 <li>Click “Save boot logo (.bin)” and copy <code>CardputerZero_logo.bin</code> to the folder containing <code>config.txt</code> on the microSD card.</li>
 <li>Back up <code>config.txt</code>, replace the existing <code>splash_screen=</code> line with the line below, then restart the device.<p><code>splash_screen=CardputerZero_logo.bin</code></p></li>
@@ -185,7 +198,7 @@ const messages={
  language:{ja:"表示言語",en:"Language"},
  help:{ja:"使い方",en:"Help"},
  heading:{ja:"起動ロゴを作成",en:"Create a boot logo"},
- intro:{ja:"PNG 画像を Cardputer Zero の起動用バイナリに変換します。",en:"Turn a PNG into a boot logo for your Cardputer Zero."},
+ intro:{ja:"画像を Cardputer Zero の起動用バイナリに変換します。",en:"Turn an image into a boot logo for your Cardputer Zero."},
  preview:{ja:"プレビュー",en:"Preview"},
  sample:{ja:"サンプル",en:"Sample"},
  orientation:{ja:"表示方向",en:"Preview orientation"},
@@ -202,7 +215,7 @@ const messages={
  png:{ja:"PNG 保存",en:"Save PNG"},
  settings:{ja:"画像設定",en:"Image settings"},
  reset:{ja:"リセット",en:"Reset"},
- choose:{ja:"PNG 画像を選択",en:"Choose a PNG"},
+ choose:{ja:"画像を選択",en:"Choose an image"},
  drop:{ja:"または、ここにドラッグ＆ドロップ",en:"or drag and drop it here"},
  change:{ja:"画像を変更",en:"Change image"},
  layout:{ja:"画像の配置",en:"Image placement"},
@@ -214,12 +227,12 @@ const messages={
  save:{ja:"起動ロゴを保存 (.bin)",en:"Save boot logo (.bin)"},
  unofficial:{ja:"Zero Splash は非公式ツールです。M5Stack との提携や同社による公認はありません。",en:"Zero Splash is an unofficial tool. It is not affiliated with or endorsed by M5Stack."},
  privacy:{ja:"画像は端末内で処理され、外部に送信されません。",en:"Your images stay on this device."},
+ github:{ja:"Zero Splash の GitHub リポジトリを新しいタブで開く",en:"Open the Zero Splash GitHub repository in a new tab"},
  helpTitle:{ja:"起動ロゴの使い方",en:"How to use Zero Splash"},
  close:{ja:"閉じる",en:"Close"},
  loading:{ja:"読み込み中…",en:"Loading…"},
- badType:{ja:"PNG ファイルを選択してください。",en:"Choose a PNG file."},
- tooLarge:{ja:"画像が大きすぎます。縮小して再度お試しください。",en:"This image is too large. Resize it and try again."},
- decode:{ja:"PNG を読み込めませんでした。",en:"Could not read this PNG."},
+ tooLarge:{ja:"画像が大きすぎます。縦横ともに 16,384 px 以下、合計 33,554,432 画素以下に縮小してください。",en:"This image is too large. Resize it to at most 16,384 px per side and 33,554,432 pixels in total."},
+ decode:{ja:"画像を読み込めませんでした。ブラウザーが対応する画像を選んでください。",en:"Could not read this image. Choose an image your browser supports."},
  unchanged:{ja:"プレビューは変更していません。",en:"The preview is unchanged."},
  noFile:{ja:"ファイルを生成できませんでした。",en:"Could not create the file."},
  badLength:{ja:"BIN の長さが一致しません。",en:"The BIN file has an unexpected size."},
@@ -238,7 +251,7 @@ const t=key=>messages[key][language];
 let errorKey='',statusKey='',downloadName='';
 function showError(key=''){
  errorKey=key;
- const keep=['badType','tooLarge','decode'].includes(key);
+ const keep=['tooLarge','decode'].includes(key);
  $('err').textContent=key?t(key)+(keep?' '+t('unchanged'):''):'';
 }
 function showStatus(key='',file=''){
@@ -553,7 +566,10 @@ screenEl.onkeydown=e=>{
  e.preventDefault();const [x,y]=dir.map(v=>v*(e.shiftKey?10:1));
  dx+=vertical?-y:x;dy+=vertical?x:y;render()
 };
-async function loadPNG(file){
+function tooLarge(w,h){
+ return Math.max(w,h)>16384||w*h>33554432;
+}
+async function loadImage(file){
  if(!file)return;
  const ticket=++job;
  $('save').disabled=$('savepng').disabled=true;
@@ -562,15 +578,23 @@ async function loadPNG(file){
  try{
   const data=new DataView(await file.slice(0,24).arrayBuffer());
   if(ticket!==job)return;
-  if(data.byteLength!==24||data.getUint32(0)!==0x89504e47||data.getUint32(4)!==0x0d0a1a0a||data.getUint32(12)!==0x49484452)return showError('badType');
-  const w=data.getUint32(16),h=data.getUint32(20);
-  if(w*h>33554432||Math.max(w,h)>16384)return showError('tooLarge');
+  // Reject oversized PNGs before handing them to the browser's image decoder.
+  const png=data.byteLength===24&&data.getUint32(0)===0x89504e47&&data.getUint32(4)===0x0d0a1a0a&&data.getUint32(12)===0x49484452;
+  if(png&&tooLarge(data.getUint32(16),data.getUint32(20)))return showError('tooLarge');
   url=URL.createObjectURL(file);
-  const img=new Image();img.src=url;
+  const img=new Image();
+  await new Promise((resolve,reject)=>{
+   img.onload=resolve;img.onerror=reject;img.src=url;
+  });
+  if(ticket!==job)return;
+  const w=img.naturalWidth,h=img.naturalHeight;
+  if(!w||!h)return showError('decode');
+  if(tooLarge(w,h))return showError('tooLarge');
   await img.decode();
   if(ticket!==job)return;
-  const next=canvas(img.naturalWidth,img.naturalHeight);
-  next.getContext('2d').drawImage(img,0,0);
+  const next=canvas(w,h),context=next.getContext('2d');
+  context.drawImage(img,0,0,w,h);
+  context.getImageData(0,0,1,1); // Verify readback before replacing the editable image.
   source=next;
   $('filename').textContent=file.name;
   $('sampleTag').hidden=true;
@@ -584,10 +608,10 @@ async function loadPNG(file){
  }
 }
 $('drop').onclick=()=>$('file').click();
-$('file').onchange=e=>{loadPNG(e.target.files[0]);e.target.value=''};
+$('file').onchange=e=>{loadImage(e.target.files[0]);e.target.value=''};
 document.ondragover=e=>{e.preventDefault();document.body.classList.add('drag')};
 document.ondragleave=e=>{if(!e.relatedTarget)document.body.classList.remove('drag')};
-document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');loadPNG(e.dataTransfer.files[0])};
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove('drag');loadImage(e.dataTransfer.files[0])};
 function download(blob,name){
  if(!blob)return showError('noFile');
  const a=document.createElement('a');
