@@ -62,6 +62,9 @@ small{font-size:12px;font-weight:400;color:var(--muted)}
 #fit svg{height:16px;width:16px}
 #fit button{padding:8px 4px;gap:5px}
 .setting{margin-top:18px;font-weight:600;font-size:13px}
+.background{flex-wrap:wrap}
+#autoBg{padding:7px 10px;background:#f1f1f3;white-space:nowrap}
+#autoBg:hover{background:#e5e5e8}
 .colorbox{display:flex;align-items:center;gap:8px;border:1px solid var(--line);padding:6px 10px;border-radius:7px;font:13px var(--mono);cursor:pointer}
 input[type=color]{cursor:pointer;border:0;padding:0;width:22px;height:22px;border-radius:4px;overflow:hidden;background:transparent}
 input::-webkit-color-swatch-wrapper{padding:0}input::-webkit-color-swatch,input::-moz-color-swatch{border:none}
@@ -159,7 +162,9 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 <div class="field"><div class="label"><span data-msg="layout"></span></div>
 <div class="pills" role="group" data-label="layout" id="fit">
 <button aria-pressed="true" data-i="fit"><span data-msg="fit"></span></button><button aria-pressed="false" data-i="crop"><span data-msg="crop"></span></button><button aria-pressed="false" data-i="stretch"><span data-msg="stretch"></span></button></div></div>
-<label class="setting row"><span data-msg="background"></span><span class="colorbox"><input type="color" id="bg" value="#000000"><span id="hex">#000000</span></span></label>
+<div class="setting row background"><label for="bg" data-msg="background"></label>
+<div class="row"><button id="autoBg" data-msg="autoBg" data-tip="autoTip"></button>
+<label class="colorbox"><input type="color" id="bg" value="#000000" data-label="background"><span id="hex">#000000</span></label></div></div>
 <label class="setting row"><span data-msg="smooth"></span><input id="smooth" type="checkbox" role="switch" checked></label>
 <div class="export"><button id="save" data-i="download"><span data-msg="save"></span></button><small>CardputerZero_logo.bin　·　110,669 B</small></div>
 </section>
@@ -173,7 +178,7 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 <div class="row"><h2 id="helpTitle"><span data-msg="helpTitle"></span></h2><button id="close" data-i="x" data-label="close"></button></div>
 <div lang="ja">
 <ol><li>ブラウザーが対応する画像を、本体で見せたい向きで選びます。推奨サイズは <b>320 × 170 px</b> です。縦向きの転送用画像をお持ちの場合は、回転ボタンで右に90度回してください。</li>
-<li>プレビューをドラッグして位置を調整します。ドット絵には「拡大縮小をなめらかにする」をオフにすると輪郭がくっきりします。透明部分と余白には背景色が入ります。</li>
+<li>プレビューをドラッグして位置を調整します。ドット絵には「拡大縮小をなめらかにする」をオフにすると輪郭がくっきりします。透明部分と余白の背景色は画像から自動で選びます。色を手動で変更した後は「自動」で元の色に戻せます。</li>
 <li>「起動ロゴを保存」で出力した <code>CardputerZero_logo.bin</code> を、microSD の <code>config.txt</code> と同じフォルダにコピーします。</li>
 <li><code>config.txt</code> をバックアップしてから、既存の <code>splash_screen=</code> の行を次の内容に変更し、再起動します。<p><code>splash_screen=CardputerZero_logo.bin</code></p></li></ol>
 <p class="note">Cardputer Zero 用の Splash ASM v1 形式です。画像を左に90度回転して RGB565 で記録します。表示の切り替えは BIN の内容には影響しません。「PNG 保存」は表示中の向きで画像を保存します。</p>
@@ -182,7 +187,7 @@ dialog .note{font-size:13px;color:#555960;border-top:1px solid var(--line);paddi
 <div lang="en" hidden>
 <ol>
 <li>Choose an image your browser supports, oriented as you want it to appear on the device. For best results, use <b>320 × 170 px</b>. If you have a portrait image already rotated for LCD transfer, rotate it 90° clockwise.</li>
-<li>Drag the preview to reposition the image. For crisp pixel art, turn off “Smooth scaling”. The background color fills transparent areas and margins.</li>
+<li>Drag the preview to reposition the image. For crisp pixel art, turn off “Smooth scaling”. The image determines the initial background color for transparent areas and margins. After choosing a custom color, select “Auto” to restore it to the suggested color.</li>
 <li>Click “Save boot logo (.bin)” and copy <code>CardputerZero_logo.bin</code> to the folder containing <code>config.txt</code> on the microSD card.</li>
 <li>Back up <code>config.txt</code>, replace the existing <code>splash_screen=</code> line with the line below, then restart the device.<p><code>splash_screen=CardputerZero_logo.bin</code></p></li>
 </ol>
@@ -222,6 +227,8 @@ const messages={
  fit:{ja:"全体表示",en:"Fit"},
  crop:{ja:"切り抜き",en:"Fill"},
  stretch:{ja:"引き伸ばし",en:"Stretch"},
+ autoBg:{ja:"自動",en:"Auto"},
+ autoTip:{ja:"画像から選んだ背景色に戻す",en:"Restore the suggested background color"},
  background:{ja:"背景色",en:"Background color"},
  smooth:{ja:"拡大縮小をなめらかにする",en:"Smooth scaling"},
  save:{ja:"起動ロゴを保存 (.bin)",en:"Save boot logo (.bin)"},
@@ -500,7 +507,37 @@ function sample(){
  for(let x=0;x<17;x++)box(241+x,110+Math.round(1.5*Math.sin(x*.36)),1,3,'#ff5627');
  return c;
 }
+function suggestBackground(image){
+ // Bound the readback even for large imports. Sample before compositing.
+ const w=Math.min(image.width,320),h=Math.min(image.height,320);
+ const g=canvas(w,h).getContext('2d');
+ g.drawImage(image,0,0,w,h);
+ const pixels=g.getImageData(0,0,w,h).data;
+ const groups=new Map();
+ let edge=0,opaque=0,dominant=null,brightness=0,weight=0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=(y*w+x)*4,r=pixels[i],green=pixels[i+1],b=pixels[i+2],a=pixels[i+3];
+  brightness+=a*(0.299*r+0.587*green+0.114*b);
+  weight+=a;
+  if(x!==0&&x!==w-1&&y!==0&&y!==h-1)continue;
+  edge++;
+  if(a<128)continue;
+  opaque++;
+  // Group similar edge colors, keeping the original channels for the mean.
+  const key=(r>>5)*64+(green>>5)*8+(b>>5);
+  if(!groups.has(key))groups.set(key,{count:0,r:0,g:0,b:0});
+  const group=groups.get(key);
+  group.count++;group.r+=r;group.g+=green;group.b+=b;
+  if(!dominant||group.count>dominant.count)dominant=group;
+ }
+ // A transparent border usually surrounds a logo. Contrast with visible pixels.
+ if(opaque<=edge/2)return weight&&brightness<128*weight?'#ffffff':'#000000';
+ const {count,r,g:green,b}=dominant;
+ const shade=count>=opaque*0.6?1:0.65;
+ return '#'+[r,green,b].map(v=>Math.round(v/count*shade).toString(16).padStart(2,'0')).join('');
+}
 let source=sample(),angle=0,fit=0,vertical=false,dx=0,dy=0,last,drag=null,job=0;
+let suggestedBg=suggestBackground(source);
 const lcd=canvas(W,H),ctx=lcd.getContext('2d',{willReadFrequently:true}),screenEl=$('screen'),zoom=$('zoom');
 function select(id,index){
  [...$(id).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
@@ -537,13 +574,14 @@ function render(){
 }
 function position(){dx=dy=0;zoom.value=100;render()}
 function reset(){
- drag=null;angle=fit=0;vertical=false;select('views',0);select('fit',0);$('smooth').checked=true;$('bg').value='#000000';position()
+ drag=null;angle=fit=0;vertical=false;select('views',0);select('fit',0);$('smooth').checked=true;$('bg').value=suggestedBg;position()
 }
 [...$('views').children].forEach((b,i)=>b.onclick=()=>{drag=null;vertical=!!i;select('views',i);render()});
 [...$('fit').children].forEach((b,i)=>b.onclick=()=>{fit=i;select('fit',i);position()});
 $('rotate').onclick=()=>{angle=(angle+1)%4;position()};
 $('center').onclick=()=>{dx=dy=0;render()};
 $('reset').onclick=reset;
+$('autoBg').onclick=()=>{$('bg').value=suggestedBg;render()};
 $('guide').onclick=()=>$('help').showModal();
 $('close').onclick=()=>$('help').close();
 $('minus').onclick=()=>{zoom.value=zoom.valueAsNumber-10;render()};
@@ -594,7 +632,7 @@ async function loadImage(file){
   if(ticket!==job)return;
   const next=canvas(w,h),context=next.getContext('2d');
   context.drawImage(img,0,0,w,h);
-  context.getImageData(0,0,1,1); // Verify readback before replacing the editable image.
+  suggestedBg=suggestBackground(next);
   source=next;
   $('filename').textContent=file.name;
   $('sampleTag').hidden=true;

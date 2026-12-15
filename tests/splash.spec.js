@@ -97,3 +97,57 @@ test('画像の読み込みに失敗しても、直前の編集内容を保存�
   await expect(page.locator('#filename')).toHaveText('corners.png');
   expect((await saveBin(page)).equals(edited)).toBe(true);
 });
+
+test('外周から余白の色を選び、編集を保ったまま手動色から自動色に戻せる', async ({ page }) => {
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#123456';
+    ctx.fillRect(0, 0, 64, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(1, 1, 62, 62);
+    return canvas.toDataURL().split(',')[1];
+  });
+  await page.locator('#file').setInputFiles({
+    name: 'border.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64'),
+  });
+  const bg = page.locator('#bg');
+  await expect(bg).toHaveValue('#123456');
+  expect((await saveBin(page)).readUInt16BE(0x107)).toBe(0x11aa);
+  await bg.fill('#00ff00');
+  await page.locator('#rotate').click();
+  await page.locator('#plus').click();
+  await page.locator('#screen').press('ArrowRight');
+  await expect(bg).toHaveValue('#00ff00');
+  await page.getByRole('button', { name: '自動', exact: true }).click();
+  await expect(bg).toHaveValue('#123456');
+  await expect(page.locator('#amount')).toHaveText('110%');
+  await bg.fill('#00ff00');
+  await page.locator('#reset').click();
+  await expect(bg).toHaveValue('#123456');
+});
+
+test('透過ロゴの明暗に応じて背景色を選び直す', async ({ page }) => {
+  for (const [ink, background, pixel] of [['black', '#ffffff', 0xffff], ['white', '#000000', 0]]) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="170">
+      <circle cx="160" cy="85" r="50" fill="${ink}"/></svg>`;
+    await page.locator('#file').setInputFiles({
+      name: ink + '.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg),
+    });
+    await expect(page.locator('#filename')).toHaveText(ink + '.svg');
+    await expect(page.locator('#bg')).toHaveValue(background);
+    expect((await saveBin(page)).readUInt16BE(0x107)).toBe(pixel);
+  }
+});
+
+test('外周に複数の色が混在するときは主要色を暗くする', async ({ page }) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+    <rect width="100" height="100" fill="#c86400"/>
+    <rect x="45" width="55" height="50" fill="blue"/>
+    <rect x="45" y="50" width="55" height="50" fill="white"/></svg>`;
+  await page.locator('#file').setInputFiles({
+    name: 'mixed.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg),
+  });
+  await expect(page.locator('#bg')).toHaveValue('#824100');
+});
